@@ -125,7 +125,7 @@
               color="gray"
               variant="soft"
               class="justify-start"
-              :icon="item.type === 'countdown' ? 'i-heroicons-clock' : item.type === 'niyams' ? 'i-heroicons-sparkles' : 'i-heroicons-squares-2x2'"
+              :icon="panelIcon(item.type)"
               :label="item.label"
               :disabled="item.singleton && draft.some((widget) => widget.type === item.type)"
               @click="addWidget(item.type)"
@@ -154,40 +154,23 @@
             <UFormGroup label="Counts down to" help="The clock stays hidden until less than 24 hours remain.">
               <UInput :model-value="targetLocal" type="datetime-local" @update:model-value="setTarget" />
             </UFormGroup>
-            <UFormGroup label="Event logo">
-              <div class="flex items-center gap-3">
-                <img
-                  v-if="selected.logoUrl"
-                  :src="selected.logoUrl"
-                  alt=""
-                  class="h-14 w-14 rounded-xl bg-gray-100 object-contain dark:bg-gray-800"
-                />
-                <div class="min-w-0 flex-1 space-y-2">
-                  <input
-                    ref="logoInput"
-                    type="file"
-                    accept="image/*"
-                    class="hidden"
-                    @change="uploadLogo"
-                  />
-                  <UButton
-                    size="sm"
-                    color="gray"
-                    variant="soft"
-                    label="Upload logo"
-                    :loading="uploadingLogo"
-                    @click="logoInput?.click()"
-                  />
-                  <UButton
-                    v-if="selected.logoUrl"
-                    size="sm"
-                    color="red"
-                    variant="ghost"
-                    label="Remove logo"
-                    @click="selected.logoUrl = ''"
-                  />
-                </div>
-              </div>
+            <UFormGroup label="Image">
+              <AdminTvImagePicker
+                :url="selected.logoUrl"
+                :widget-id="selected.id"
+                folder="tv-logos"
+                @update:url="selected.logoUrl = $event"
+              />
+            </UFormGroup>
+          </div>
+          <div v-else-if="selected.type === 'image'" class="space-y-3">
+            <UFormGroup label="Image">
+              <AdminTvImagePicker
+                :url="selected.imageUrl"
+                :widget-id="selected.id"
+                folder="tv-images"
+                @update:url="selected.imageUrl = $event"
+              />
             </UFormGroup>
           </div>
           <p v-else class="text-sm text-gray-500">
@@ -201,7 +184,6 @@
 </template>
 
 <script setup lang="ts">
-import { ref as storageRef, uploadBytes, getDownloadURL } from "firebase/storage";
 import {
   DEFAULT_TV_GRID,
   TV_GRID_MAX,
@@ -219,7 +201,6 @@ import {
 } from "~/lib/tv-board";
 
 const { widgets, grid: savedGrid, ready, saveBoard } = useTvBoard();
-const storage = useFirebaseStorage();
 
 const columns = ref(DEFAULT_TV_GRID.columns);
 const rows = ref(DEFAULT_TV_GRID.rows);
@@ -227,11 +208,9 @@ const gridChoices = Array.from({ length: TV_GRID_MAX - TV_GRID_MIN + 1 }, (_, in
 const draft = ref<TvWidget[]>(snapWidgets(defaultTvWidgets(), currentGrid()));
 const selectedId = ref<string | null>(null);
 const frameRef = ref<HTMLElement | null>(null);
-const logoInput = ref<HTMLInputElement | null>(null);
 const saving = ref(false);
 const saveError = ref("");
 const savedFlash = ref(false);
-const uploadingLogo = ref(false);
 const hydrated = ref(false);
 
 const PREVIEW_KEY = "tv-board-preview";
@@ -272,6 +251,13 @@ const dirty = computed(
 );
 
 const targetLocal = computed(() => toDatetimeLocal(selected.value?.targetAt));
+
+function panelIcon(type: TvWidgetType) {
+  if (type === "countdown") return "i-heroicons-clock";
+  if (type === "niyams") return "i-heroicons-sparkles";
+  if (type === "image") return "i-heroicons-photo";
+  return "i-heroicons-squares-2x2";
+}
 
 function catalogBlurb(type: TvWidgetType) {
   return TV_WIDGET_CATALOG.find((item) => item.type === type)?.blurb ?? "";
@@ -350,25 +336,6 @@ function toDatetimeLocal(iso?: string) {
   if (Number.isNaN(date.getTime())) return "";
   const pad = (n: number) => String(n).padStart(2, "0");
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
-}
-
-async function uploadLogo(event: Event) {
-  const input = event.target as HTMLInputElement;
-  const file = input.files?.[0];
-  input.value = "";
-  if (!file || !selected.value || !storage) return;
-  uploadingLogo.value = true;
-  saveError.value = "";
-  try {
-    const safeName = file.name.replace(/[^\w.-]+/g, "_");
-    const fileRef = storageRef(storage, `tv-logos/${selected.value.id}-${Date.now()}-${safeName}`);
-    await uploadBytes(fileRef, file);
-    selected.value.logoUrl = await getDownloadURL(fileRef);
-  } catch (err) {
-    saveError.value = err instanceof Error ? err.message : "Logo upload failed";
-  } finally {
-    uploadingLogo.value = false;
-  }
 }
 
 function openPreview() {

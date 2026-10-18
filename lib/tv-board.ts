@@ -4,6 +4,7 @@ export const TV_WIDGET_TYPES = [
   "announcements",
   "niyams",
   "countdown",
+  "image",
 ] as const;
 
 export type TvWidgetType = (typeof TV_WIDGET_TYPES)[number];
@@ -22,6 +23,8 @@ export interface TvWidget {
   /** ISO datetime the countdown reaches. */
   targetAt?: string;
   logoUrl?: string;
+  /** Uploaded picture for an image panel. */
+  imageUrl?: string;
 }
 
 export const TV_WIDGET_CATALOG: Array<{
@@ -58,6 +61,12 @@ export const TV_WIDGET_CATALOG: Array<{
     type: "countdown",
     label: "Countdown",
     blurb: "Days until the event. The clock appears in the last 24 hours.",
+    singleton: false,
+  },
+  {
+    type: "image",
+    label: "Image",
+    blurb: "A single picture on the TV",
     singleton: false,
   },
 ];
@@ -213,6 +222,7 @@ export function normalizeWidgets(raw: unknown): TvWidget[] {
         subtitle: typeof row.subtitle === "string" ? row.subtitle : undefined,
         targetAt: typeof row.targetAt === "string" ? row.targetAt : undefined,
         logoUrl: typeof row.logoUrl === "string" ? row.logoUrl : undefined,
+        imageUrl: typeof row.imageUrl === "string" ? row.imageUrl : undefined,
       })
     );
   }
@@ -244,6 +254,7 @@ export function serializeWidgets(widgets: TvWidget[]) {
     if (placed.subtitle?.trim()) row.subtitle = placed.subtitle.trim();
     if (placed.targetAt?.trim()) row.targetAt = placed.targetAt.trim();
     if (placed.logoUrl?.trim()) row.logoUrl = placed.logoUrl.trim();
+    if (placed.imageUrl?.trim()) row.imageUrl = placed.imageUrl.trim();
     out[placed.id] = row;
   }
   return out;

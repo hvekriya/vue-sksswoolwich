@@ -1,5 +1,5 @@
 <template>
-  <div class="relative h-full w-full overflow-hidden bg-gray-950">
+  <div class="tv-stage relative h-full w-full overflow-hidden bg-gray-950">
     <div
       v-for="widget in placed"
       :key="widget.id"
@@ -16,11 +16,11 @@
         folder="pinned-posters/"
         empty-label="Pinned posters"
       />
-      <div v-else-if="widget.type === 'announcements'" class="tv-announcements flex h-full flex-col bg-gray-900">
+      <div v-else-if="widget.type === 'announcements'" class="flex h-full flex-col bg-gray-950">
         <header class="shrink-0 px-[4cqw] pb-[1cqh] pt-[3cqh]">
-          <h3 class="announcements-title font-serif font-bold text-golden-500">Announcements</h3>
+          <h3 class="panel-title font-serif font-bold text-golden-500">Announcements</h3>
         </header>
-        <div class="min-h-0 flex-1 px-[3cqw] pb-[2cqh]">
+        <div class="tv-announcements min-h-0 flex-1 px-[3cqw] pb-[2cqh]">
           <DisplayAnnouncements />
         </div>
       </div>
@@ -32,6 +32,7 @@
         :target-at="widget.targetAt"
         :logo-url="widget.logoUrl"
       />
+      <TvImage v-else-if="widget.type === 'image'" :src="widget.imageUrl" />
     </div>
   </div>
 </template>
@@ -59,20 +60,27 @@ function frameStyle(widget: TvWidget) {
 </script>
 
 <style scoped>
+.tv-stage {
+  container-type: size;
+  font-size: clamp(0.9rem, 2.1cqh, 1.25rem);
+}
+
+.tv-stage :deep(.panel-title) {
+  font-size: 1.35em;
+  line-height: 1.2;
+}
+
+.tv-stage :deep(.item-title) {
+  font-size: 1em;
+  line-height: 1.3;
+  font-weight: 700;
+}
+
 .tv-announcements {
   container-type: size;
 }
 
-.announcements-title {
-  font-size: 1.25rem;
-  font-size: clamp(1rem, 8cqh, 2.75rem);
-}
-
-.tv-announcements :deep(h4) {
-  font-size: clamp(0.85rem, 4.5cqh, 1.35rem);
-}
-
-.tv-announcements :deep(.text-base) {
-  font-size: clamp(0.75rem, 3.4cqh, 1.05rem);
+.tv-announcements :deep(.announcement-body) {
+  font-size: clamp(0.8rem, 3.1cqh, 1.15rem);
 }
 </style>

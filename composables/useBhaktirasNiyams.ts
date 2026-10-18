@@ -55,6 +55,30 @@ export function formatNiyamTarget(value: number) {
   return rounded.toLocaleString("en-GB");
 }
 
+/** Next round step toward the goal, matching the Bhaktiras milestone line. */
+export function nextNiyamMilestone(current: number, target: number) {
+  const value = Math.max(0, Math.round(current));
+  const goal = Math.max(0, Math.round(target));
+  if (goal > 0 && value >= goal) {
+    return { title: "Goal reached", remainingLabel: "" };
+  }
+  const step = milestoneStep(goal);
+  let next = Math.floor(value / step) * step + step;
+  if (goal > 0) next = Math.min(next, goal);
+  return {
+    title: `Next ${formatNiyamTarget(next)}`,
+    remainingLabel: `${formatNiyamCount(next - value)} to go`,
+  };
+}
+
+function milestoneStep(target: number) {
+  if (target >= 100000) return 100000;
+  if (target >= 10000) return 1000;
+  if (target >= 1000) return 100;
+  if (target >= 100) return 10;
+  return 1;
+}
+
 export function useBhaktirasNiyams() {
   const rows = ref<NiyamRow[]>([]);
   const pending = ref(true);

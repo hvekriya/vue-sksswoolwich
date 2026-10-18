@@ -9,17 +9,17 @@
         class="display-announcements-scroller space-y-6 py-6"
         :style="{ transform: `translateY(${scrollPosition}px)` }"
       >
-        <div
+        <article
           v-for="(item, idx) in displayList"
           :key="(item.id || '') + '-' + idx"
-          class="glass-effect-dark border border-white/5 rounded-2xl p-4"
+          class="announcement-card rounded-2xl border border-white/10 p-5"
         >
-          <h4 class="text-xl font-bold text-white mb-2">{{ item.title }}</h4>
+          <h4 class="item-title announcement-title font-serif font-bold text-white">{{ item.title }}</h4>
           <div
-            class="text-base text-gray-300 leading-relaxed prose prose-invert max-w-none prose-p:my-1"
+            class="announcement-body text-white/70 leading-relaxed prose prose-invert max-w-none prose-p:my-1 prose-strong:text-golden-400"
             v-html="item.description"
           />
-        </div>
+        </article>
       </div>
     </div>
     <div v-else-if="pending" class="flex-1 flex items-center justify-center">
@@ -79,8 +79,15 @@ onUnmounted(() => {
   transition: transform 0.05s linear;
 }
 
-.glass-effect-dark {
-  background: rgba(255, 255, 255, 0.05);
-  backdrop-filter: blur(20px);
+.announcement-card {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.announcement-title {
+  margin-bottom: 0.55em;
+}
+
+.announcement-body :deep(a) {
+  color: #fcc71d;
 }
 </style>
