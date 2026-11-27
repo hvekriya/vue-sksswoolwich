@@ -40,7 +40,7 @@
       </div>
 
       <div class="w-full h-[600px]">
-        <LazyOpeningTimes />
+        <LazyOpeningTimes :opening-times="openingTimes" />
       </div>
     </section>
 
@@ -115,6 +115,7 @@
 
 <script setup lang="ts">
 import { normalizeEmbeddableVideoUrl } from '~/lib/youtube'
+import { normalizeOpeningTimes, type OpeningTimes } from '~/lib/opening-times'
 
 const payloadState = useState<ReturnType<typeof fallbackPayload> | null>('home-page-payload', () => null)
 
@@ -123,6 +124,7 @@ function fallbackPayload() {
     upcomingEvents: [] as any[],
     recentUploads: [] as any[],
     liveStreamUrl: null as string | null,
+    openingTimes: null as OpeningTimes | null,
     fields: {
       slices: [
         {
@@ -164,6 +166,7 @@ const { data, refresh } = await useAsyncData('home-page-data', async () => {
         upcomingEvents,
         recentUploads,
         liveStreamUrl: liveFromState,
+        openingTimes: payloadState.value?.openingTimes ?? null,
         fields: { slices: slicesForFields },
       }
     }
@@ -183,6 +186,7 @@ const { data, refresh } = await useAsyncData('home-page-data', async () => {
       upcomingEvents,
       recentUploads,
       liveStreamUrl: normalized.url || null,
+      openingTimes: normalizeOpeningTimes(document.data.opening_times),
       fields: { slices: document.data.body ?? [] },
     }
   } catch (e) {
@@ -202,6 +206,7 @@ const payload = computed(() => payloadState.value ?? fallbackPayload())
 const fields = computed(() => payload.value.fields)
 const upcomingEvents = computed(() => payload.value.upcomingEvents ?? [])
 const isLive = computed(() => !!payload.value.liveStreamUrl)
+const openingTimes = computed(() => payload.value.openingTimes ?? null)
 const flickrPhotoList = ref<any[]>([])
 const recentUploads = computed(() => payload.value.recentUploads?.length ? payload.value.recentUploads : flickrPhotoList.value)
 

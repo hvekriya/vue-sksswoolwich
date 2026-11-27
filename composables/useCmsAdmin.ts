@@ -6,6 +6,7 @@
 
 import { doc, getDoc, setDoc } from 'firebase/firestore'
 import type { EventDataFlat, OurTempleDataFlat } from '~/types/cms'
+import type { OpeningTimes } from '~/lib/opening-times'
 import { useFirestore } from 'vuefire'
 
 const CMS_HOME_ID = 'home'
@@ -70,8 +71,12 @@ export function useCmsAdmin() {
     await setDoc(ref, { ...ourTempleFlatToFirestore({ ...data, uid }), uid })
   }
 
-  /** Update home document (partial: body and/or live_stream_url). */
-  async function saveHome(data: { body?: unknown[]; live_stream_url?: string }): Promise<void> {
+  /** Update home document (partial: body, live_stream_url and/or opening_times). */
+  async function saveHome(data: {
+    body?: unknown[]
+    live_stream_url?: string
+    opening_times?: OpeningTimes
+  }): Promise<void> {
     const ref = doc(db, 'cms_home', CMS_HOME_ID)
     const current = (await getDoc(ref)).data() ?? {}
     // Firestore rejects `undefined` anywhere in the object tree

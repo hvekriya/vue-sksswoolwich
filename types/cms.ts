@@ -35,6 +35,8 @@ export interface HomeSlice {
 export interface HomeData {
   body?: HomeSlice[]
   live_stream_url?: string | { url?: string }
+  /** Mandir Darshan Timings – see lib/opening-times.ts */
+  opening_times?: import('~/lib/opening-times').OpeningTimes
 }
 
 /** Event document – stored in Firestore collection "events", doc id = uid */

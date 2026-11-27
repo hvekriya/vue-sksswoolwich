@@ -10,12 +10,14 @@
 
 <script setup lang="ts">
 import { normalizeEmbeddableVideoUrl } from "~/lib/youtube";
+import { normalizeOpeningTimes, type OpeningTimes } from "~/lib/opening-times";
 
 const payloadState = useState<{
   fields?: { slices: any[] };
   upcomingEvents?: any[];
   recentUploads?: any[];
   liveStreamUrl?: string | null;
+  openingTimes?: OpeningTimes | null;
 } | null>("home-page-payload", () => null);
 
 const cms = useCms();
@@ -37,7 +39,11 @@ const { data: homeDoc, refresh: refreshHomeDoc } = await useAsyncData(
         typeof rawLive === "string" ? rawLive : ""
       );
 
-      return { slices, liveStreamUrl: normalizedLive.url || null };
+      return {
+        slices,
+        liveStreamUrl: normalizedLive.url || null,
+        openingTimes: normalizeOpeningTimes(doc.data.opening_times),
+      };
     } catch {
       return null;
     }
@@ -51,12 +57,19 @@ onMounted(async () => {
 
 watch(
   homeDoc,
-  (v: { slices: any[]; liveStreamUrl: string | null } | null) => {
+  (
+    v: {
+      slices: any[];
+      liveStreamUrl: string | null;
+      openingTimes: OpeningTimes | null;
+    } | null
+  ) => {
     if (!v) return;
     payloadState.value = {
       ...(payloadState.value ?? {}),
       fields: { slices: v.slices },
       liveStreamUrl: v.liveStreamUrl,
+      openingTimes: v.openingTimes,
     };
   },
   { immediate: true }
